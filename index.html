@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOK KAR YONG — Personal Digital Portfolio</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons (clean stroke symbols) -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bg: '#0b0f19',
+                        card: '#111827',
+                        border: '#1f2937',
+                        accent: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #111827;
+            --bg-subtle: #172033;
+            --border-main: #1f2937;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --c-primary: #38bdf8;   /* Sky: navigation, links, primary focus */
+            --c-secondary: #10b981; /* Emerald: status, completed/active cues */
+            --c-accent: #f59e0b;    /* Amber: highlights, badges, warnings */
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Top visibility progress bar (HCI: Visibility of system status) */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            z-index: 60;
+            background: linear-gradient(90deg, var(--c-primary), var(--c-secondary));
+            transition: width 0.2s ease;
+        }
+
+        header {
+            background-color: color-mix(in srgb, var(--bg-main) 92%, transparent);
+            border-bottom-color: var(--border-main);
+        }
+        #mobile-menu {
+            background-color: var(--bg-card);
+            border-top-color: var(--border-main);
+        }
+
+        /* Token-driven overrides for both Dark & Light */
+        /* HCI Affordance: interactive cards & controls */
+        .affordance-card {
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .affordance-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--c-primary) !important;
+            box-shadow: 0 10px 26px -12px rgba(2, 132, 199, 0.35);
+        }
+        .affordance-card:focus-visible,
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible {
+            outline: 2px solid var(--c-primary);
+            outline-offset: 2px;
+        }
+
+        /* Subtle page fade-in transition */
+        .page-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .page-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Active navigation pill indicator */
+        .nav-link.active {
+            background-color: rgba(56, 189, 248, 0.14);
+            color: var(--c-primary);
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 14px;
+            right: 14px;
+            height: 2px;
+            background-color: var(--c-primary);
+            border-radius: 9999px;
+        }
+
+        /* Category filter active state */
+        .filter-btn.active {
+            background-color: var(--c-primary);
+            color: #0b0f19;
+            border-color: var(--c-primary);
+            font-weight: 600;
+        }
+        .page-panel-soft {
+            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.09), transparent 58%);
+        }
+
+        #toast {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-white"><div id="scroll-progress"></div>
+
+    <!-- Prominent Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full bg-[#0b0f19]/90 backdrop-blur-md border-b border-gray-800/80 shadow-lg shadow-black/20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Identity -->
+            <a href="#home" class="flex items-center gap-3 group shrink-0">
+                <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/40 flex items-center justify-center text-sky-400 font-heading font-bold text-sm tracking-tight group-hover:bg-sky-500/25 transition">
+                    KY
+                </div>
+                <div class="hidden sm:block leading-tight">
+                    <div class="font-heading font-semibold text-white text-sm tracking-wide">KOK KAR YONG</div>
+                    <div class="font-mono text-[11px] text-gray-400">Computer Networking</div>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-1.5" aria-label="Primary Navigation">
+                <a href="#home" data-page="home" class="nav-link relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 border border-transparent hover:text-white hover:bg-gray-800/70 transition"><i data-lucide="home" class="w-3.5 h-3.5"></i>Home</a>
+                <a href="#about" data-page="about" class="nav-link relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 border border-transparent hover:text-white hover:bg-gray-800/70 transition"><i data-lucide="user" class="w-3.5 h-3.5"></i>About</a>
+                <a href="#academic" data-page="academic" class="nav-link relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 border border-transparent hover:text-white hover:bg-gray-800/70 transition"><i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>Academic</a>
+                <a href="#projects" data-page="projects" class="nav-link relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 border border-transparent hover:text-white hover:bg-gray-800/70 transition"><i data-lucide="folder-git-2" class="w-3.5 h-3.5"></i>Projects</a>
+                <a href="#skills" data-page="skills" class="nav-link relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 border border-transparent hover:text-white hover:bg-gray-800/70 transition"><i data-lucide="cpu" class="w-3.5 h-3.5"></i>Skills</a>
+                <a href="#contact" data-page="contact" class="nav-link relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 border border-transparent hover:text-white hover:bg-gray-800/70 transition"><i data-lucide="mail" class="w-3.5 h-3.5"></i>Contact</a>
+            </nav>
+
+            <!-- Page Counter, Theme Toggle & Mobile Menu Button -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span id="page-counter" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-gray-900 border border-gray-800 font-mono text-xs text-gray-400">
+                    1 / 6
+                </span>
+                <button id="mobile-menu-btn" type="button" class="md:hidden inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 text-sm font-medium text-gray-200 hover:bg-gray-800 transition" aria-expanded="false" aria-controls="mobile-menu">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-800 bg-[#0d1220] px-4 py-3 space-y-1.5">
+            <a href="#home" data-page="home" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-gray-800 transition">Home</a>
+            <a href="#about" data-page="about" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-gray-800 transition">About</a>
+            <a href="#academic" data-page="academic" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-gray-800 transition">Academic</a>
+            <a href="#projects" data-page="projects" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-gray-800 transition">Projects</a>
+            <a href="#skills" data-page="skills" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-gray-800 transition">Skills</a>
+            <a href="#contact" data-page="contact" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-gray-800 transition">Contact</a>
+        </div>
+        <!-- Visibility & Location Bar (HCI: Visibility + Consistency) -->
+        <div class="border-t border-gray-800/70 bg-black/15">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between text-[11px] font-mono text-gray-400">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-3 h-3 text-sky-400"></i>
+                    <span>Portfolio / <strong id="breadcrumb-label" class="text-white font-medium">Home</strong></span>
+                    <span class="hidden sm:inline text-gray-500">· Keys: ← / → or Esc</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span id="hci-feedback" class="text-emerald-400">Ready</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+
+        <!-- PAGE 1: HOME -->
+        <section id="home" class="page-section active">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center min-h-[65vh]">
+                <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 font-mono text-xs text-sky-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        Universiti Teknikal Malaysia Melaka (UTeM)
+                    </div>
+
+                    <div class="space-y-3">
+                        <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight">
+                            KOK KAR YONG
+                        </h1>
+                        <p class="text-lg sm:text-xl text-sky-400 font-medium">
+                            Bachelor of Computer Science (Computer Networking)
+                        </p>
+                    </div>
+
+                    <p class="text-gray-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                        Hi, I'm Kok Kar Yong—a Computer Networking student at UTeM. Most of my time goes into building GNS3 network labs, coding C++ and MySQL systems, turning data into readable dashboards, and sketching simple wireframes. I like making things that actually work smoothly, whether it's a subnet plan or a screen layout.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="#projects" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-sky-500 text-[#0b0f19] font-semibold text-sm hover:bg-sky-400 transition shadow-lg shadow-sky-500/20">
+                            View Projects
+                        </a>
+                        <a href="#contact" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#111827] border border-gray-700 text-gray-200 font-medium text-sm hover:border-sky-500/50 hover:text-white transition">
+                            Contact
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 flex justify-center lg:justify-end order-1 lg:order-2">
+                    <div class="relative p-2 rounded-2xl bg-[#111827] border border-gray-800 shadow-2xl shadow-black/40">
+                        <div class="w-64 h-80 sm:w-72 sm:h-88 rounded-xl overflow-hidden bg-gray-900 border border-gray-700/80">
+                            <img
+                                src="./gmbr pasport.jpg"
+                                alt="Portrait of KOK KAR YONG"
+                                class="w-full h-full object-cover object-top"
+                                onerror="this.onerror=null; this.src='https://placehold.co/400x500/111827/10b981?text=KOK+KAR+YONG';"
+                            />
+                        </div>
+                        <div class="mt-3 px-1 flex items-center justify-between">
+                            <span class="font-mono text-xs text-gray-400">B032510176</span>
+                            <span class="font-mono text-xs text-amber-400">Melaka, Malaysia</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PAGE 2: ABOUT -->
+        <section id="about" class="page-section">
+            <div class="space-y-10">
+                <div class="space-y-2 border-b border-gray-800 pb-6">
+                    <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Profile</p>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-bold text-white">About Me</h2>
+                </div>
+
+                <div class="bg-[#111827] border border-gray-800 rounded-2xl p-6 sm:p-8">
+                    <p class="text-gray-300 text-base sm:text-lg leading-relaxed">
+                        Before coming to UTeM, I finished STPM (Form 6) at SMK Mantin taking Physics, Chemistry, Mathematics (T), and Pengajian Am. Now I'm studying Computer Science (Computer Networking), where I spend a lot of time setting up network topologies, writing SQL-backed apps, analyzing datasets, and figuring out how to make interfaces feel natural to use.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 bg-[#111827] border border-gray-800 rounded-2xl p-6 sm:p-7 space-y-4 page-panel-soft">
+                        <div class="flex items-center gap-2 text-sky-400 font-mono text-xs uppercase tracking-wider">
+                            <i data-lucide="workflow" class="w-4 h-4"></i>
+                            Working Habits
+                        </div>
+                        <ul class="divide-y divide-gray-800">
+                            <li class="py-3.5 flex items-start gap-3.5">
+                                <i data-lucide="search-check" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <h4 class="font-heading font-semibold text-white">Layer-by-Layer Diagnostics</h4>
+                                    <p class="text-sm text-gray-400 mt-0.5">When something breaks, I check it step by step—from cables and VLAN trunks to routing tables, DHCP, and database queries—instead of guessing.</p>
+                                </div>
+                            </li>
+                            <li class="py-3.5 flex items-start gap-3.5">
+                                <i data-lucide="layers" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <h4 class="font-heading font-semibold text-white">Documentation &amp; Schema Discipline</h4>
+                                    <p class="text-sm text-gray-400 mt-0.5">I keep my VLSM tables, port mappings, and database schemas neat so anyone on my team can pick up the project and run it without headaches.</p>
+                                </div>
+                            </li>
+                            <li class="py-3.5 flex items-start gap-3.5">
+                                <i data-lucide="terminal" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <h4 class="font-heading font-semibold text-white">Verification-Driven Lab Execution</h4>
+                                    <p class="text-sm text-gray-400 mt-0.5">I like testing configs directly in GNS3, Debian, and MySQL to make sure everything really works before calling it done.</p>
+                                </div>
+                            </li>
+                            <li class="py-3.5 flex items-start gap-3.5">
+                                <i data-lucide="users" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <h4 class="font-heading font-semibold text-white">Cross-Module Team Delivery</h4>
+                                    <p class="text-sm text-gray-400 mt-0.5">In group assignments, I prefer sorting out the screen flow, user roles, and database structure early so we don't have to redo things at the last minute.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <aside class="lg:col-span-5 bg-[#111827] border border-gray-800 rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-2 text-sky-400 font-mono text-xs uppercase tracking-wider">
+                            <i data-lucide="id-card" class="w-4 h-4"></i>
+                            Quick Facts
+                        </div>
+                        <dl class="space-y-3 text-sm">
+                            <div class="flex justify-between gap-4 pb-2.5 border-b border-gray-800">
+                                <dt class="text-gray-400">Degree</dt>
+                                <dd class="text-white font-medium text-right">BCS Networking</dd>
+                            </div>
+                            <div class="flex justify-between gap-4 pb-2.5 border-b border-gray-800">
+                                <dt class="text-gray-400">University</dt>
+                                <dd class="text-white font-medium text-right">UTeM, Melaka</dd>
+                            </div>
+                            <div class="flex justify-between gap-4 pb-2.5 border-b border-gray-800">
+                                <dt class="text-gray-400">Pre-U (STPM)</dt>
+                                <dd class="text-white font-medium text-right">SMK Mantin</dd>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <dt class="text-gray-400">GitHub</dt>
+                                <dd><a href="https://github.com/kok4a" target="_blank" class="text-sky-400 hover:underline font-mono text-xs">github.com/kok4a</a></dd>
+                            </div>
+                        </dl>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: ACADEMIC -->
+        <section id="academic" class="page-section">
+            <div class="space-y-10">
+                <div class="space-y-2 border-b border-gray-800 pb-6">
+                    <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Education</p>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-bold text-white">Academic History</h2>
+                </div>
+
+                <div class="relative pl-8 sm:pl-10 space-y-8 before:content-[''] before:absolute before:left-3 sm:before:left-4 before:top-2 before:bottom-2 before:w-px before:bg-gray-800">
+                    <!-- Entry 1: UTeM -->
+                    <div class="relative">
+                        <span class="absolute -left-8 sm:-left-10 top-1.5 w-6 h-6 rounded-full bg-[#0b0f19] border-2 border-sky-500 flex items-center justify-center">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        </span>
+                        <div class="bg-[#111827] border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-xs px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400">
+                                    2025 – Present
+                                </span>
+                                <span class="font-mono text-xs text-gray-400">Undergraduate Degree</span>
+                            </div>
+                            <div>
+                                <h3 class="font-heading text-xl sm:text-2xl font-bold text-white">
+                                    Bachelor of Computer Science (Computer Networking)
+                                </h3>
+                                <p class="text-gray-300 font-medium mt-1">
+                                    Universiti Teknikal Malaysia Melaka (UTeM)
+                                </p>
+                            </div>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                Currently studying computer networking, operating systems, databases, software development, and human-computer interaction.
+                            </p>
+                            <div class="pt-2 flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">Data Communications &amp; Networking</span>
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">Operating Systems</span>
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">Database Design</span>
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">OOP (C++ / Java)</span>
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">Human-Computer Interaction</span>
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">Data Visualization</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Entry 2: SMK Mantin (STPM) -->
+                    <div class="relative">
+                        <span class="absolute -left-8 sm:-left-10 top-1.5 w-6 h-6 rounded-full bg-[#0b0f19] border-2 border-gray-600 flex items-center justify-center">
+                            <span class="w-2 h-2 rounded-full bg-gray-500"></span>
+                        </span>
+                        <div class="bg-[#111827] border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-xs px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400">
+                                    Completed
+                                </span>
+                                <span class="font-mono text-xs text-gray-400">Pre-University</span>
+                            </div>
+                            <div>
+                                <h3 class="font-heading text-xl sm:text-2xl font-bold text-white">
+                                    Pre-University (STPM / Form 6)
+                                </h3>
+                                <p class="text-gray-300 font-medium mt-1">
+                                    SMK Mantin
+                                </p>
+                            </div>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                Completed STPM in the science stream prior to entering university.
+                            </p>
+                            <div class="pt-1 flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">Physics</span>
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">Chemistry</span>
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">Mathematics (T)</span>
+                                <span class="px-3 py-1 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">Pengajian Am</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: PROJECTS -->
+        <section id="projects" class="page-section">
+            <div class="space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-gray-800 pb-6">
+                    <div class="space-y-2">
+                        <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Selected Work</p>
+                        <h2 class="font-heading text-3xl sm:text-4xl font-bold text-white">Projects</h2>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Project Categories">
+                        <button type="button" data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-lg border border-gray-700 bg-gray-900 font-mono text-xs text-gray-300 hover:border-sky-500/50 transition">All</button>
+                        <button type="button" data-filter="networking" class="filter-btn px-3.5 py-1.5 rounded-lg border border-gray-700 bg-gray-900 font-mono text-xs text-gray-300 hover:border-sky-500/50 transition">Networking</button>
+                        <button type="button" data-filter="software" class="filter-btn px-3.5 py-1.5 rounded-lg border border-gray-700 bg-gray-900 font-mono text-xs text-gray-300 hover:border-sky-500/50 transition">Software</button>
+                        <button type="button" data-filter="data" class="filter-btn px-3.5 py-1.5 rounded-lg border border-gray-700 bg-gray-900 font-mono text-xs text-gray-300 hover:border-sky-500/50 transition">Data Viz</button>
+                        <button type="button" data-filter="uiux" class="filter-btn px-3.5 py-1.5 rounded-lg border border-gray-700 bg-gray-900 font-mono text-xs text-gray-300 hover:border-sky-500/50 transition">UI/UX</button>
+                    </div>
+                </div>
+
+                <!-- Projects Grid (Natural h-auto images so they always render cleanly) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="projects-grid">
+                    <article data-category="networking" data-project-id="gns3" class="project-card affordance-card cursor-pointer bg-[#111827] border border-gray-800 rounded-2xl p-5 transition flex flex-col gap-4">
+                        <img src="./gns3.png" alt="Campus Network Lab (Island 4) GNS3 Topology" class="w-full h-auto rounded-xl border border-gray-800 bg-[#0b0f19]" />
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400">Networking</span>
+                            <span class="font-mono text-xs text-gray-500">View Details →</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="font-heading text-xl font-bold text-white">Campus Network (LAN) — Island 4</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                A campus LAN setup in GNS3 linking Router1 and three switches across STUDENT, STAFF, and IT networks, complete with VLSM subnetting, DHCP, inter-VLAN routing, and a local Debian web server.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-auto pt-1">
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">GNS3</span>
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">VLAN &amp; VLSM</span>
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">Debian Linux</span>
+                        </div>
+                    </article>
+
+                    <article data-category="software" data-project-id="badminton" class="project-card affordance-card cursor-pointer bg-[#111827] border border-gray-800 rounded-2xl p-5 transition flex flex-col gap-4">
+                        <img src="./badminton.png" alt="Badminton Court Booking System CLI menu" class="w-full h-auto rounded-xl border border-gray-800 bg-[#0b0f19]" />
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400">Software</span>
+                            <span class="font-mono text-xs text-gray-500">View Details →</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="font-heading text-xl font-bold text-white">Badminton Court Booking System (Workshop 1)</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                My Workshop 1 C++ and MySQL console app for Smash Arena Sports Centre. It handles login, checks for overlapping time slots, manages bookings, and has separate menus for customers, managers, and admins.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-auto pt-1">
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">C++</span>
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">MySQL</span>
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">CLI</span>
+                        </div>
+                    </article>
+
+                    <article data-category="data" data-project-id="titanic" class="project-card affordance-card cursor-pointer bg-[#111827] border border-gray-800 rounded-2xl p-5 transition flex flex-col gap-4">
+                        <img src="./titanic.png" alt="Titanic Survival & Profile Dashboard" class="w-full h-auto rounded-xl border border-gray-800 bg-[#0b0f19]" />
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400">Data Viz</span>
+                            <span class="font-mono text-xs text-gray-500">View Details →</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="font-heading text-xl font-bold text-white">Titanic Survival &amp; Profile Dashboard (GVCM)</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                A GVCM dashboard looking at 1,309 Titanic passenger records (38.20% survival rate), comparing survival across gender, ticket class, age group, travel companions, and boarding port.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-auto pt-1">
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">Data Viz</span>
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">Tableau / R</span>
+                        </div>
+                    </article>
+
+                    <article data-category="uiux" data-project-id="ewallet" class="project-card affordance-card cursor-pointer bg-[#111827] border border-gray-800 rounded-2xl p-5 transition flex flex-col gap-4">
+                        <img src="./ewallet.png" alt="E-Wallet Wireframe (HCI)" class="w-full h-auto rounded-xl border border-gray-800 bg-[#0b0f19]" />
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400">UI/UX</span>
+                            <span class="font-mono text-xs text-gray-500">View Details →</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="font-heading text-xl font-bold text-white">E-Wallet Wireframe (HCI)</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                A 6-screen low-fidelity e-wallet wireframe for my HCI class—covering Home, Scan QR, Transfer, Confirmation, History, and Top Up—so users can follow the payment flow easily.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-auto pt-1">
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">Wireframing</span>
+                            <span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-[11px] text-gray-300">HCI</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: SKILLS -->
+        <section id="skills" class="page-section">
+            <div class="space-y-10">
+                <div class="space-y-2 border-b border-gray-800 pb-6">
+                    <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Capabilities</p>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-bold text-white">Technical Skills</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-6 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5 shrink-0 md:w-64">
+                                <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                                    <i data-lucide="network" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading text-base font-semibold text-white">Networking</h3>
+                                    <p class="text-xs text-gray-400">LAN design &amp; packet analysis</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-sky-300">Cisco Packet Tracer</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-sky-300">GNS3</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-sky-300">Wireshark</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-200">VLSM Subnetting</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-200">VLANs &amp; Inter-VLAN</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed md:pl-[17.5rem]">
+                            Setting up VLANs and VLSM subnets, configuring routing between switches, and checking traffic with Wireshark to confirm DHCP, DNS, and HTTPS work properly.
+                        </p>
+                    </div>
+
+                    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-6 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5 shrink-0 md:w-64">
+                                <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                                    <i data-lucide="code-2" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading text-base font-semibold text-white">Code &amp; Data</h3>
+                                    <p class="text-xs text-gray-400">OOP, SQL &amp; web front-end</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-sky-300">C++</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-sky-300">Java</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-200">SQL</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-200">MySQL</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-200">HTML / CSS / JS</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed md:pl-[17.5rem]">
+                            Writing C++ and Java assignments, connecting MySQL databases with proper validation, and putting together simple HTML/CSS/JS pages.
+                        </p>
+                    </div>
+
+                    <div class="bg-[#111827] border border-gray-800 rounded-2xl p-6 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5 shrink-0 md:w-64">
+                                <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                                    <i data-lucide="wrench" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading text-base font-semibold text-white">Tools &amp; OS</h3>
+                                    <p class="text-xs text-gray-400">Linux, analytics &amp; VCS</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-sky-300">Debian Linux</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-sky-300">Git</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-200">R / ggplot2</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-200">Tableau</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 font-mono text-xs text-gray-200">VS Code</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed md:pl-[17.5rem]">
+                            Working inside Debian Linux for lab servers, making charts in R and Tableau for data assignments, and keeping versions organized with Git.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 6: CONTACT -->
+        <section id="contact" class="page-section">
+            <div class="space-y-10">
+                <div class="space-y-2 border-b border-gray-800 pb-6">
+                    <p class="font-mono text-xs uppercase tracking-widest text-sky-400">Correspondence</p>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-bold text-white">Contact</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-[#111827] border border-gray-800 rounded-2xl p-6 space-y-4">
+                            <div>
+                                <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-1">Student Email</p>
+                                <a href="mailto:b032510176@student.utem.edu.my" class="text-sky-400 font-medium break-all hover:underline">
+                                    b032510176@student.utem.edu.my
+                                </a>
+                            </div>
+                            <div class="pt-4 border-t border-gray-800">
+                                <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-1">GitHub</p>
+                                <a href="https://github.com/kok4a" target="_blank" class="text-sky-400 font-medium hover:underline">
+                                    github.com/kok4a
+                                </a>
+                            </div>
+                            <div class="pt-4 border-t border-gray-800">
+                                <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-1">Location</p>
+                                <p class="text-gray-200 font-medium">Melaka, Malaysia</p>
+                            </div>
+                            <div class="pt-4 border-t border-gray-800">
+                                <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-1">Institution</p>
+                                <p class="text-gray-200 font-medium">Universiti Teknikal Malaysia Melaka (UTeM)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7">
+                        <form id="contact-form" class="bg-[#111827] border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-5" novalidate>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div class="space-y-1.5">
+                                    <label for="name" class="block text-sm font-medium text-gray-300">Name</label>
+                                    <input type="text" id="name" name="name" required placeholder="Your full name"
+                                        class="w-full px-4 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-sky-500 transition">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label for="email" class="block text-sm font-medium text-gray-300">Email</label>
+                                    <input type="email" id="email" name="email" required placeholder="you@example.com"
+                                        class="w-full px-4 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-sky-500 transition">
+                                </div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="subject" class="block text-sm font-medium text-gray-300">Subject</label>
+                                <input type="text" id="subject" name="subject" required placeholder="Inquiry or collaboration"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-sky-500 transition">
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="message" class="block text-sm font-medium text-gray-300">Message</label>
+                                <div class="flex items-center justify-between">
+                                    <span></span>
+                                    <span id="msg-count" class="font-mono text-[11px] text-gray-400">0 / 400</span>
+                                </div>
+                                <textarea id="message" name="message" rows="4" maxlength="400" required placeholder="Write your message here..."
+                                    class="w-full px-4 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-sky-500 transition resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-sky-500 text-[#0b0f19] font-semibold text-sm hover:bg-sky-400 transition shadow-lg shadow-sky-500/15">
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sequential Bottom Navigation -->
+        <div class="mt-14 pt-6 border-t border-gray-800/80 flex items-center justify-between gap-4">
+            <button id="prev-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] border border-gray-800 text-sm text-gray-300 hover:border-sky-500/50 hover:text-white transition disabled:opacity-30 disabled:pointer-events-none">
+                <span>←</span>
+                <span id="prev-label">Previous</span>
+            </button>
+            <button id="next-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] border border-gray-800 text-sm text-gray-300 hover:border-sky-500/50 hover:text-white transition disabled:opacity-30 disabled:pointer-events-none">
+                <span id="next-label">Next</span>
+                <span>→</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Project Detail Modal -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="w-full max-w-2xl bg-[#111827] border border-gray-700 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="flex items-start justify-between gap-4 p-6 border-b border-gray-800 shrink-0">
+                <div>
+                    <span id="modal-category" class="font-mono text-xs text-amber-400 uppercase tracking-wider">Category</span>
+                    <h3 id="modal-title" class="font-heading text-2xl font-bold text-white mt-1">Project Title</h3>
+                </div>
+                <button id="modal-close" type="button" class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition" aria-label="Close modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-5 overflow-y-auto">
+                <img id="modal-img" src="" alt="" class="w-full h-auto rounded-xl border border-gray-800 bg-[#0b0f19]" />
+                <div>
+                    <h4 class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-1.5">Overview</h4>
+                    <p id="modal-description" class="text-sm text-gray-300 leading-relaxed"></p>
+                </div>
+                <div>
+                    <h4 class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-2">Key Highlights</h4>
+                    <ul id="modal-highlights" class="space-y-1.5 text-sm text-gray-300 list-disc list-inside"></ul>
+                </div>
+                <div>
+                    <h4 class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-2">Technologies</h4>
+                    <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-16 opacity-0 pointer-events-none max-w-sm bg-[#111827] border border-emerald-500/50 text-white px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toast-message" class="text-sm font-medium"></span>
+    </div>
+
+    <!-- Native JavaScript -->
+    <script>
+        (function () {
+            const pages = [
+                { id: 'home', label: 'Home' },
+                { id: 'about', label: 'About' },
+                { id: 'academic', label: 'Academic' },
+                { id: 'projects', label: 'Projects' },
+                { id: 'skills', label: 'Skills' },
+                { id: 'contact', label: 'Contact' }
+            ];
+
+            const projectData = {
+                gns3: {
+                    category: 'Networking',
+                    title: 'Campus Network (LAN) — Island 4',
+                    img: './gns3.png',
+                    description: 'Multi-switch GNS3 network lab connecting Router1, Switch1, Switch2, and Switch3 to STUDENT, STAFF, and IT endpoints.',
+                    highlights: [
+                        'Calculated IP addressing using Variable Length Subnet Masking (VLSM).',
+                        'Configured department VLANs, redundant links, and inter-VLAN routing.',
+                        'Set up DHCP and an offline Debian HTTPS server for internal testing.'
+                    ],
+                    tags: ['GNS3', 'VLSM', 'VLANs', 'DHCP', 'Debian Linux']
+                },
+                badminton: {
+                    category: 'Software',
+                    title: 'Badminton Court Booking System (Workshop 1)',
+                    img: './badminton.png',
+                    description: 'Console-based booking system built for Smash Arena Sports Centre using C++ and MySQL.',
+                    highlights: [
+                        'Implemented sign-in, account registration, and court availability checks.',
+                        'Separated menus for customers, managers, and administrators.',
+                        'Connected MySQL queries to store and update booking records.'
+                    ],
+                    tags: ['C++', 'MySQL', 'SQL', 'CLI']
+                },
+                titanic: {
+                    category: 'Data Viz',
+                    title: 'Titanic Survival & Profile Dashboard (GVCM)',
+                    img: './titanic.png',
+                    description: 'Interactive dashboard summarizing 1,309 Titanic passenger records (500 survivors, 809 non-survivors, 38.20% overall survival rate).',
+                    highlights: [
+                        'KPI overview for total passengers, survivors, non-survivors, and survival rate.',
+                        'Breakdowns by sex, passenger class, age group, and travel group.',
+                        'Boarding port distribution comparing Cherbourg, Queenstown, and Southampton.'
+                    ],
+                    tags: ['Data Visualization', 'Tableau / R']
+                },
+                ewallet: {
+                    category: 'UI/UX',
+                    title: 'E-Wallet Wireframe (HCI)',
+                    img: './ewallet.png',
+                    description: 'Low-fidelity 6-screen e-wallet wireframe designed for an HCI group assignment.',
+                    highlights: [
+                        'Covers S1 Home, S2 Scan QR, and S3 Transfer Money flows.',
+                        'Includes S4 Payment Confirmation, S5 Transaction History, and S6 Top Up Wallet.',
+                        'Focused on clear layout hierarchy and simple task navigation.'
+                    ],
+                    tags: ['HCI Wireframing', 'Usability']
+                }
+            };
+
+            const pageCounter = document.getElementById('page-counter');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const prevLabel = document.getElementById('prev-label');
+            const nextLabel = document.getElementById('next-label');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            function getCurrentIndex(hashId) {
+                const idx = pages.findIndex(p => p.id === hashId);
+                return idx === -1 ? 0 : idx;
+            }
+
+            function showPage(pageId) {
+                const idx = getCurrentIndex(pageId);
+                const activeId = pages[idx].id;
+
+                document.querySelectorAll('.page-section').forEach(section => {
+                    section.classList.toggle('active', section.id === activeId);
+                });
+
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.toggle('active', link.dataset.page === activeId);
+                });
+
+                document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                    const isActive = link.dataset.page === activeId;
+                    link.classList.toggle('bg-sky-500/15', isActive);
+                    link.classList.toggle('text-sky-400', isActive);
+                });
+
+                pageCounter.textContent = (idx + 1) + ' / ' + pages.length;
+
+                if (idx > 0) {
+                    prevBtn.disabled = false;
+                    prevLabel.textContent = pages[idx - 1].label;
+                    prevBtn.onclick = function () { window.location.hash = '#' + pages[idx - 1].id; };
+                } else {
+                    prevBtn.disabled = true;
+                    prevLabel.textContent = 'Previous';
+                }
+
+                if (idx < pages.length - 1) {
+                    nextBtn.disabled = false;
+                    nextLabel.textContent = pages[idx + 1].label;
+                    nextBtn.onclick = function () { window.location.hash = '#' + pages[idx + 1].id; };
+                } else {
+                    nextBtn.disabled = true;
+                    nextLabel.textContent = 'Next';
+                }
+
+                mobileMenu.classList.add('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            window.addEventListener('hashchange', function () {
+                const hash = window.location.hash.replace('#', '');
+                showPage(hash);
+            });
+
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+            const initialHash = window.location.hash.replace('#', '') || 'home';
+            showPage(initialHash);
+
+            mobileMenuBtn.addEventListener('click', function () {
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+            });
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const filter = btn.dataset.filter;
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    document.querySelectorAll('.project-card').forEach(card => {
+                        const match = filter === 'all' || card.dataset.category === filter;
+                        card.style.display = match ? 'flex' : 'none';
+                    });
+                });
+            });
+
+            const modal = document.getElementById('project-modal');
+            const modalClose = document.getElementById('modal-close');
+            const modalCategory = document.getElementById('modal-category');
+            const modalTitle = document.getElementById('modal-title');
+            const modalImg = document.getElementById('modal-img');
+            const modalDescription = document.getElementById('modal-description');
+            const modalHighlights = document.getElementById('modal-highlights');
+            const modalTags = document.getElementById('modal-tags');
+
+            function closeModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            document.querySelectorAll('.project-card').forEach(card => {
+                card.addEventListener('click', function () {
+                    const data = projectData[card.dataset.projectId];
+                    if (!data) return;
+                    modalCategory.textContent = data.category;
+                    modalTitle.textContent = data.title;
+                    modalImg.src = data.img;
+                    modalImg.alt = data.title;
+                    modalDescription.textContent = data.description;
+                    modalHighlights.innerHTML = data.highlights.map(item => '<li>' + item + '</li>').join('');
+                    modalTags.innerHTML = data.tags.map(tag =>
+                        '<span class="px-2.5 py-1 rounded bg-gray-900 border border-gray-800 font-mono text-xs text-gray-300">' + tag + '</span>'
+                    ).join('');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                });
+            });
+
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeModal();
+            });
+
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            let toastTimer;
+
+            function showToast(msg, isError) {
+                toastMessage.textContent = msg;
+                toast.classList.toggle('border-emerald-500/50', !isError);
+                toast.classList.toggle('border-red-500/50', Boolean(isError));
+                toast.classList.remove('translate-y-16', 'opacity-0');
+                toast.classList.add('translate-y-0', 'opacity-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.classList.add('translate-y-16', 'opacity-0');
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                }, 3200);
+            }
+
+            const contactForm = document.getElementById('contact-form');
+            contactForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const name = document.getElementById('name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const subject = document.getElementById('subject').value.trim();
+                const message = document.getElementById('message').value.trim();
+
+                if (!name || !email || !subject || !message) {
+                    showToast('Please complete all fields before sending.', true);
+                    return;
+                }
+                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailPattern.test(email)) {
+                    showToast('Please enter a valid email address.', true);
+                    return;
+                }
+
+                contactForm.reset();
+                if (msgCountEl) msgCountEl.textContent = '0 / 400';
+                setFeedback('Message validated (local demo)');
+                showToast('Thank you, ' + name + '. Your message has been recorded.', false);
+            });
+
+            // Live character constraint feedback
+            const msgInput = document.getElementById('message');
+            const msgCountEl = document.getElementById('msg-count');
+            if (msgInput && msgCountEl) {
+                msgInput.addEventListener('input', function () {
+                    msgCountEl.textContent = msgInput.value.length + ' / 400';
+                });
+            }
+
+            // Keyboard Left/Right navigation (when not typing & modal closed)
+            document.addEventListener('keydown', function (e) {
+                const tag = document.activeElement && document.activeElement.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                if (!modal.classList.contains('hidden')) return;
+                const currentHash = window.location.hash.replace('#', '') || 'home';
+                const idx = getCurrentIndex(currentHash);
+                if (e.key === 'ArrowRight' && idx < pages.length - 1) {
+                    window.location.hash = '#' + pages[idx + 1].id;
+                } else if (e.key === 'ArrowLeft' && idx > 0) {
+                    window.location.hash = '#' + pages[idx - 1].id;
+                }
+            });
+
+            // Visibility progress bar
+            const progressEl = document.getElementById('scroll-progress');
+            function updateProgress() {
+                const currentHash = window.location.hash.replace('#', '') || 'home';
+                const idx = getCurrentIndex(currentHash);
+                const basePct = ((idx + 1) / pages.length) * 100;
+                if (progressEl) progressEl.style.width = basePct.toFixed(1) + '%';
+            }
+            const origShowPage = showPage;
+            showPage = function (pageId) {
+                origShowPage(pageId);
+                const idx = getCurrentIndex(pageId);
+                const bc = document.getElementById('breadcrumb-label');
+                if (bc) bc.textContent = pages[idx].label;
+                setFeedback('Viewing ' + pages[idx].label);
+                updateProgress();
+            };
+            function setFeedback(text) {
+                const fb = document.getElementById('hci-feedback');
+                if (fb) fb.textContent = text;
+            }
+            updateProgress();
+        })();
+    </script>
+</body>
+</html>
